@@ -1,11 +1,32 @@
-import React from 'react';
-import ReactDOM from 'react-dom/client';
-import './index.css';
-import HomePage from './LandingPage/home/HomePage';
+import React from "react";
+import ReactDOM from "react-dom/client";
+import { BrowserRouter, Routes, Route } from "react-router-dom";
+import "./index.css";
 
-const root = ReactDOM.createRoot(document.getElementById('root'));
+import Navbar from "./LandingPage/Navbar";
+import Footer from "./LandingPage/Footer";
+
+import HomePage from "./LandingPage/home/HomePage";
+import Signup from "./LandingPage/signup/Signup";
+import About from "./LandingPage/about/AboutPage";
+import Product from "./LandingPage/products/ProductsPage";
+import Pricing from "./LandingPage/pricing/PricePage";
+import Support from "./LandingPage/support/SupportPage";
+import NotFound from "./LandingPage/NotFound";
+
+const root = ReactDOM.createRoot(document.getElementById("root"));
 root.render(
-  <React.StrictMode>
-    <HomePage />
-  </React.StrictMode>
+  <BrowserRouter>
+    <Navbar />
+    <Routes>
+      <Route path="/" element={<HomePage />} />
+      <Route path="/signup" element={<Signup />} />
+      <Route path="/about" element={<About />} />
+      <Route path="/product" element={<Product />} />
+      <Route path="/pricing" element={<Pricing />} />
+      <Route path="/support" element={<Support />} />
+      <Route path="*" element={<NotFound />} />
+    </Routes>
+    <Footer />
+  </BrowserRouter>,
 );
