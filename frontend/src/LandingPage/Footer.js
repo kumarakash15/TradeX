@@ -41,9 +41,9 @@ function Footer() {
               </div>
               <div className="col mb-3"></div>
             </div>
-            <div className="row">
-                <img src='media/images/googlePlayBadge.svg' className="col" style={{width:"20%"}}/>
-                <img src='media/images/appstoreBadge.svg'className="col" style={{width:"20%"}}/>
+            <div className="row mt-3">
+                <img src='media/images/googlePlayBadge.svg' className="col" style={{width:"50%"}}/>
+                <img src='media/images/appstoreBadge.svg'className="col" style={{width:"50%"}}/>
             </div>
           </div>
           <div className="col">
