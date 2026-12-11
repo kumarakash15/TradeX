@@ -1,13 +1,15 @@
 import React from "react";
 
 import Hero from "./Hero";
-import Brokrage from "./Brokrage";
+import Charges from "./Charges";
+import OpenAccount from '../OpenAccount'
 
 function PricePage() {
   return (
     <>
       <Hero />
-      <Brokrage />
+      <OpenAccount/>
+      <Charges />
     </>
   );
 }
