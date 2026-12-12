@@ -1,20 +1,33 @@
+
 import React from "react";
-import { Link } from 'react-router-dom';
+import { NavLink } from "react-router-dom";
+import { Collapse } from "bootstrap";
 
 function Navbar() {
+
+  const closeNavbar = () => {
+    const navbar = document.getElementById("navbarSupportedContent");
+
+    if (navbar && navbar.classList.contains("show")) {
+      const bsCollapse = Collapse.getOrCreateInstance(navbar);
+      bsCollapse.hide();
+    }
+  };
+
   return (
     <nav className="navbar navbar-expand-lg navbar-light bg-white border-bottom">
       <div className="container">
 
-        {/* Logo and Toggle Button */}
-        <Link className="navbar-brand" to="/">
+        {/* Logo */}
+        <NavLink className="navbar-brand" to="/" onClick={closeNavbar}>
           <img
             src="media/images/logo.svg"
             alt="logo"
             style={{ width: "150px" }}
           />
-        </Link>
+        </NavLink>
 
+        {/* Toggle Button */}
         <button
           className="navbar-toggler"
           type="button"
@@ -33,24 +46,39 @@ function Navbar() {
           id="navbarSupportedContent"
         >
           <ul className="navbar-nav ms-auto mb-2 mb-lg-0">
+
             <li className="nav-item">
-              <Link className="nav-link text-dark" to="/signup">Signup</Link>
+              <NavLink className="nav-link" to="/signup" onClick={closeNavbar}>
+                Signup
+              </NavLink>
             </li>
+
             <li className="nav-item">
-              <Link className="nav-link text-dark" to="/about">About</Link>
+              <NavLink className="nav-link" to="/about" onClick={closeNavbar}>
+                About
+              </NavLink>
             </li>
+
             <li className="nav-item">
-              <Link className="nav-link text-dark" to="/product">Product</Link>
+              <NavLink className="nav-link" to="/product" onClick={closeNavbar}>
+                Product
+              </NavLink>
             </li>
+
             <li className="nav-item">
-              <Link className="nav-link text-dark" to="/pricing">Pricing</Link>
+              <NavLink className="nav-link" to="/pricing" onClick={closeNavbar}>
+                Pricing
+              </NavLink>
             </li>
+
             <li className="nav-item">
-              <Link className="nav-link text-dark" to="/support">Support</Link>
+              <NavLink className="nav-link" to="/support" onClick={closeNavbar}>
+                Support
+              </NavLink>
             </li>
+
           </ul>
         </div>
-
       </div>
     </nav>
   );
