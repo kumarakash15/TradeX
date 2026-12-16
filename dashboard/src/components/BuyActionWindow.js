@@ -11,15 +11,30 @@ const BuyActionWindow = ({ uid }) => {
   const [stockQuantity, setStockQuantity] = useState(1);
   const [stockPrice, setStockPrice] = useState(0.0);
 
-  const handleBuyClick = () => {
-    axios.post("http://localhost:3002/newOrder", {
-      name: uid,
-      qty: stockQuantity,
-      price: stockPrice,
-      mode: "BUY",
-    });
+  const handleBuyClick = async () => {
+    try {
+      const response = await axios.post(
+        "http://localhost:3002/newOrder",
+        {
+          name: uid,
+          qty: stockQuantity,
+          price: stockPrice,
+          mode: "BUY",
+        },
+        {
+          withCredentials: true,
+        },
+      );
 
-    GeneralContext.closeBuyWindow();
+      console.log(response.data.message);
+
+      GeneralContext.closeBuyWindow();
+    } catch (error) {
+      console.error(
+        "Error placing buy order:",
+        error.response?.data?.message || error.message,
+      );
+    }
   };
 
   const handleCancelClick = () => {

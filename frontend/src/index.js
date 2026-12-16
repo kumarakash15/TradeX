@@ -8,6 +8,7 @@ import Footer from "./LandingPage/Footer";
 
 import HomePage from "./LandingPage/home/HomePage";
 import Signup from "./LandingPage/signup/Signup";
+import Login from "./LandingPage/login/Login";
 import About from "./LandingPage/about/AboutPage";
 import Product from "./LandingPage/products/ProductsPage";
 import Pricing from "./LandingPage/pricing/PricePage";
@@ -21,6 +22,7 @@ root.render(
     <Routes>
       <Route path="/" element={<HomePage />} />
       <Route path="/signup" element={<Signup />} />
+      <Route path="/login" element={<Login/>}/>
       <Route path="/about" element={<About />} />
       <Route path="/product" element={<Product />} />
       <Route path="/pricing" element={<Pricing />} />

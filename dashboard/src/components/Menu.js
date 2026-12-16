@@ -13,6 +13,21 @@ const Menu = () => {
     setIsProfileDropdownOpen(!isProfileDropdownOpen);
   };
 
+  const handleLogout = async () => {
+    try {
+      const response = await fetch("http://localhost:3002/auth/logout", {
+        method: "POST",
+        credentials: "include",
+      });
+
+      if (response.ok) {
+        window.location.href = "http://localhost:3000/login";
+      }
+    } catch (error) {
+      console.error("Logout error:", error);
+    }
+  };
+
   const menuClass = "menu";
   const activeMenuClass = "menu selected";
 
@@ -68,7 +83,7 @@ const Menu = () => {
           <li>
             <Link
               style={{ textDecoration: "none" }}
-              to="funds"
+              to="/funds"
               onClick={() => handleMenuClick(4)}
             >
               <p className={selectedMenu === 4 ? activeMenuClass : menuClass}>
@@ -93,6 +108,12 @@ const Menu = () => {
           <div className="avatar">ZU</div>
           <p className="username">USERID</p>
         </div>
+        <button
+          className="btn btn-outline-danger btn-sm mt-3"
+          onClick={handleLogout}
+        >
+          Logout
+        </button>
       </div>
     </div>
   );
