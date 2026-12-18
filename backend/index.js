@@ -14,7 +14,7 @@ const passport = require("./config/passport");
 const authRoutes = require("./routes/authRoutes");
 const isAuthenticated = require("./middleware/isAuthenticated");
 
-const PORT = process.env.PORT || 3002;
+const PORT = process.env.PORT;
 const MONGO_URL = process.env.MONGO_URL;
 
 const app = express();
@@ -24,7 +24,7 @@ app.use(express.json());
 
 app.use(
   cors({
-    origin: ["http://localhost:3000", "http://localhost:3001"],
+    origin: process.env.REACT_APP_FRONTEND_URL,
     credentials: true,
   }),
 );
