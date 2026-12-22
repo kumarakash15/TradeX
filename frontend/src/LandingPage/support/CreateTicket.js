@@ -1,3 +1,4 @@
+
 import React from "react";
 
 function CreateTicket() {
@@ -74,7 +75,6 @@ function CreateTicket() {
         {categories.map((category, index) => (
           <div className="col-md-6 col-lg-4" key={index}>
             <div className="p-4 border rounded-3 h-100 shadow-sm">
-
               <h5 className="mb-4 fw-semibold">
                 <i className={`${category.icon} text-primary me-2`}></i>
                 {category.title}
@@ -83,29 +83,31 @@ function CreateTicket() {
               <ul className="list-unstyled mb-0">
                 {category.links.map((link, i) => (
                   <li className="mb-3" key={i}>
-                    <a
-                      href="#"
-                      className="text-decoration-none text-secondary"
-                    >
+                    <span className="text-secondary">
                       {link}
-                    </a>
+                    </span>
                   </li>
                 ))}
               </ul>
-
             </div>
           </div>
         ))}
       </div>
+
       <div className="container-fluid bg-light py-4 mt-5">
         <div className="container text-center">
           <p className="mb-1 text-secondary">
             Still need help?
           </p>
+
           <h5 className="fw-semibold">
             Create a support ticket and we'll help you.
           </h5>
-          <button className="btn btn-primary mt-2">
+
+          <button
+            type="button"
+            className="btn btn-primary mt-2"
+          >
             Create Ticket
           </button>
         </div>

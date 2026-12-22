@@ -1,12 +1,12 @@
 
 import React from "react";
+import { Link } from "react-router-dom";
 
 function Hero() {
   return (
     <div className="bg-primary text-white py-5">
       <div className="container">
         <div className="row align-items-center">
-
           <div className="col-md-7">
             <h2 className="fw-semibold mb-4">
               Support Portal
@@ -17,22 +17,29 @@ function Hero() {
                 type="text"
                 className="form-control"
                 placeholder="Eg: How do I activate F&O..."
+                aria-label="Search support topics"
               />
-              <button className="btn btn-light text-primary">
+
+              <button
+                type="button"
+                className="btn btn-light text-primary"
+              >
                 <i className="bi bi-search"></i> Search
               </button>
             </div>
 
             <div className="d-flex flex-wrap gap-3">
-              <a href="#" className="text-white" style={{textDecoration:"none"}}>
+              <Link to="/support" className="text-white text-decoration-none">
                 Track account opening
-              </a>
-              <a href="#" className="text-white" style={{textDecoration:"none"}}>
+              </Link>
+
+              <Link to="/support" className="text-white text-decoration-none">
                 Track segment activation
-              </a>
-              <a href="#" className="text-white" style={{textDecoration:"none"}}>
+              </Link>
+
+              <Link to="/support" className="text-white text-decoration-none">
                 Intraday margins
-              </a>
+              </Link>
             </div>
           </div>
 
@@ -40,17 +47,28 @@ function Hero() {
             <h5 className="fw-semibold">
               Featured
             </h5>
-            <a href="#" className="text-white d-block mb-2" style={{textDecoration:"none"}}>
-              1. Latest updates and announcements
-            </a>
-            <a href="#" className="text-white d-block mb-2" style={{textDecoration:"none"}}>
-              2. Important information for investors
-            </a>
-            <a href="#" className="text-white d-block" style={{textDecoration:"none"}}>
-              3. Trading and account related updates
-            </a>
-          </div>
 
+            <Link
+              to="/support"
+              className="text-white d-block mb-2 text-decoration-none"
+            >
+              1. Latest updates and announcements
+            </Link>
+
+            <Link
+              to="/support"
+              className="text-white d-block mb-2 text-decoration-none"
+            >
+              2. Important information for investors
+            </Link>
+
+            <Link
+              to="/support"
+              className="text-white d-block text-decoration-none"
+            >
+              3. Trading and account related updates
+            </Link>
+          </div>
         </div>
       </div>
     </div>
