@@ -1,11 +1,12 @@
-
 require("dotenv").config();
 
 const express = require("express");
 const mongoose = require("mongoose");
 const cors = require("cors");
 const session = require("express-session");
-const MongoStore = require("connect-mongo").default;
+
+const MongoStoreModule = require("connect-mongo");
+const MongoStore = MongoStoreModule.default || MongoStoreModule;
 
 const passport = require("./config/passport");
 
@@ -21,33 +22,42 @@ const { WatchListModel } = require("./model/WatchListModel");
 
 const app = express();
 
+// Environment variables
 const PORT = process.env.PORT || 3001;
 const MONGO_URL = process.env.MONGO_URL;
 const SESSION_SECRET = process.env.SESSION_SECRET;
 
-// Check required environment variables
-if (!MONGO_URL || !SESSION_SECRET || !process.env.FRONTEND_URL) {
-  console.error("Missing required environment variables.");
+// Support both frontend variable names.
+const frontendOrigin = (
+  process.env.REACT_APP_FRONTEND_URL ||
+  ""
+).trim().replace(/\/+$/, "");
+
+// Validate environment variables
+const missingVariables = [];
+
+if (!MONGO_URL) missingVariables.push("MONGO_URL");
+if (!SESSION_SECRET) missingVariables.push("SESSION_SECRET");
+if (!frontendOrigin) {
+  missingVariables.push("REACT_APP_FRONTEND_URL");
+}
+
+if (missingVariables.length > 0) {
+  console.error(
+    "Missing required environment variables:",
+    missingVariables.join(", ")
+  );
   process.exit(1);
 }
 
-// Render runs behind a proxy.
-// This is required for secure cross-site session cookies.
+// Render proxy configuration
 app.set("trust proxy", 1);
 
-// Normalize the frontend URL by removing trailing slashes.
-const frontendOrigin = process.env.FRONTEND_URL.trim().replace(/\/+$/, "");
-
-const allowedOrigins = [
-  frontendOrigin,
-];
-
-// CORS must run before routes and session-protected endpoints.
+// Middleware
 app.use(
   cors({
     origin: (origin, callback) => {
-      // Allow requests without an Origin header, such as health checks.
-      if (!origin || allowedOrigins.includes(origin)) {
+      if (!origin || origin === frontendOrigin) {
         return callback(null, true);
       }
 
@@ -62,6 +72,20 @@ app.use(
 
 app.use(express.json());
 
+// MongoDB session store
+const sessionStore =
+  typeof MongoStore.create === "function"
+    ? MongoStore.create({
+        mongoUrl: MONGO_URL,
+        collectionName: "sessions",
+        ttl: 24 * 60 * 60,
+      })
+    : new MongoStore({
+        mongoUrl: MONGO_URL,
+        collectionName: "sessions",
+        ttl: 24 * 60 * 60,
+      });
+
 // Session configuration
 app.use(
   session({
@@ -69,13 +93,7 @@ app.use(
     secret: SESSION_SECRET,
     resave: false,
     saveUninitialized: false,
-
-    store: MongoStore({
-      mongoUrl: MONGO_URL,
-      collectionName: "sessions",
-      ttl: 24 * 60 * 60,
-    }),
-
+    store: sessionStore,
     cookie: {
       httpOnly: true,
       secure: true,
@@ -85,7 +103,7 @@ app.use(
   })
 );
 
-// Passport configuration
+// Passport
 app.use(passport.initialize());
 app.use(passport.session());
 
@@ -97,10 +115,10 @@ app.get("/health", (req, res) => {
   });
 });
 
-// Authentication routes
+// Authentication
 app.use("/auth", authRoutes);
 
-// Funds and trading routes
+// Funds and trading
 app.use("/funds", fundRoutes);
 app.use("/trade", tradeRoutes);
 
@@ -108,9 +126,11 @@ app.use("/trade", tradeRoutes);
 app.get("/allWatchlist", isAuthenticated, async (req, res) => {
   try {
     const allWatchlist = await WatchListModel.find({});
+
     return res.status(200).json(allWatchlist);
   } catch (error) {
     console.error("Watchlist error:", error);
+
     return res.status(500).json({
       message: "Unable to fetch watchlist",
     });
@@ -127,6 +147,7 @@ app.get("/allHoldings", isAuthenticated, async (req, res) => {
     return res.status(200).json(allHoldings);
   } catch (error) {
     console.error("Holdings error:", error);
+
     return res.status(500).json({
       message: "Unable to fetch holdings",
     });
@@ -143,6 +164,7 @@ app.get("/allPositions", isAuthenticated, async (req, res) => {
     return res.status(200).json(allPositions);
   } catch (error) {
     console.error("Positions error:", error);
+
     return res.status(500).json({
       message: "Unable to fetch positions",
     });
@@ -159,18 +181,16 @@ app.get("/allOrder", isAuthenticated, async (req, res) => {
     return res.status(200).json(allOrder);
   } catch (error) {
     console.error("Orders error:", error);
+
     return res.status(500).json({
       message: "Unable to fetch orders",
     });
   }
 });
 
-// Do not keep the old /newOrder route.
-// /trade/buy and /trade/sell should be the only order-creation routes.
-
 // Global error handler
 app.use((error, req, res, next) => {
-  console.error("Server error:", error);
+  console.error("Server error:", error.message);
 
   if (res.headersSent) {
     return next(error);
@@ -193,6 +213,6 @@ mongoose
     });
   })
   .catch((error) => {
-    console.error("Database connection failed:", error);
+    console.error("Database connection failed:", error.message);
     process.exit(1);
   });
