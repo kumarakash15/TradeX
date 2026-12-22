@@ -6,7 +6,7 @@ function Team() {
         <h1 className="fs-3 text-center">People</h1>
         <div className="col p-5 text-center">
           <img
-            src="media/images/akash.jpeg"
+            src="media/images/akash.jpeg" alt="profile"
             style={{ borderRadius: "100%", width: "60%" }}
           />
           <h4 className="mt-4">Akash Kumar Sahoo</h4>

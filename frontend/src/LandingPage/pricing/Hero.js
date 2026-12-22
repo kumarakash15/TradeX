@@ -7,7 +7,7 @@ function Hero() {
       <p className="text-muted fs-4 p-3">List of all charges and taxes</p>
       <div className="row">
         <div className="col">
-          <img src="media/images/pricing0.svg" className="img-fluid" />
+          <img src="media/images/pricing0.svg" alt="zero" className="img-fluid" />
           <h1 className="fs-3 text-muted">Free equity delivery</h1>
           <p className="text-muted">
             All equity delivery investments (NSE, BSE),
@@ -16,7 +16,7 @@ function Hero() {
           </p>
         </div>
         <div className="col">
-          <img src="media/images/pricing20.svg" className="img-fluid" />
+          <img src="media/images/pricing20.svg" alt="zero" className="img-fluid" />
           <h1 className="fs-3 text-muted">Intraday and F&O trades</h1>
           <p className="text-muted">
             Flat ₹ 20 or 0.03% (whichever is lower) per
@@ -26,7 +26,7 @@ function Hero() {
           </p>
         </div>
         <div className="col">
-          <img src="media/images/pricing0.svg" className="img-fluid" />
+          <img src="media/images/pricing0.svg" alt="Twenty" className="img-fluid" />
           <h1 className="fs-3 text-muted">Free direct MF</h1>
           <p className="text-muted">
             All direct mutual fund investments are

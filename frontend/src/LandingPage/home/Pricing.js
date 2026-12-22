@@ -11,15 +11,15 @@ function Pricing() {
                 <div className='col-lg-6 mt-5'>
                     <div className='row text-center'>
                         <div className='col'>
-                            <img src='media/images/pricing0.svg'style={{width:"60%"}}/>
+                            <img src='media/images/pricing0.svg' alt='zero' style={{width:"60%"}}/>
                             <p>Free account <br/>opening</p>
                         </div>
                         <div className='col'>
-                            <img src='media/images/pricing0.svg'style={{width:"60%"}}/>
+                            <img src='media/images/pricing0.svg' alt='zero' style={{width:"60%"}}/>
                             <p>Free equity delivery <br/>and direct mutual funds</p>
                         </div>
                         <div className='col'>
-                            <img src='media/images/pricing20.svg'style={{width:"60%"}}/>
+                            <img src='media/images/pricing20.svg' alt='Twenty' style={{width:"60%"}}/>
                             <p>Intraday and<br/>F&O</p>
                         </div>
                     </div>
