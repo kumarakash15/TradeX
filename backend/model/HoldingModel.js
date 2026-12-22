@@ -1,6 +1,8 @@
-const { model } = require('mongoose');
-const { HoldingSchema } = require('../schema/HoldingSchema.js');
+const mongoose = require("mongoose");
+const { HoldingSchema } = require("../schema/HoldingSchema");
 
-const HoldingModel = model("Holding", HoldingSchema);
+const HoldingModel =
+  mongoose.models.Holding ||
+  mongoose.model("Holding", HoldingSchema);
 
 module.exports = { HoldingModel };

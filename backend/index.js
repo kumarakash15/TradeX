@@ -9,6 +9,9 @@ const MongoStore = require("connect-mongo").default;
 const { HoldingModel } = require("./model/HoldingModel");
 const { PositionModel } = require("./model/PositionModel");
 const { OrderModel } = require("./model/OrderModel");
+const { WatchListModel } = require("./model/WatchListModel");
+const fundRoutes = require("./routes/fundRoutes");
+const tradeRoutes = require("./routes/tradeRoutes");
 const passport = require("./config/passport");
 
 const authRoutes = require("./routes/authRoutes");
@@ -58,12 +61,25 @@ app.use(passport.session());
 
 // Authentication routes
 app.use("/auth", authRoutes);
+app.use("/funds", fundRoutes);
+app.use("/trade", tradeRoutes);
 
 // Protected dashboard APIs
-
-app.get("/allHolndings", isAuthenticated, async (req, res) => {
+app.get("/allWatchlist", isAuthenticated, async (req, res) => {
   try {
-    const allHoldings = await HoldingModel.find({});
+    const allWatchlist = await WatchListModel.find({});
+    res.status(200).json(allWatchlist);
+  } catch (error) {
+    res.status(500).json({ message: error.message });
+  }
+});
+
+app.get("/allHoldings", isAuthenticated, async (req, res) => {
+  try {
+    const allHoldings = await HoldingModel.find({
+      userId: req.user._id,
+    });
+
     res.status(200).json(allHoldings);
   } catch (error) {
     res.status(500).json({ message: error.message });
@@ -72,7 +88,10 @@ app.get("/allHolndings", isAuthenticated, async (req, res) => {
 
 app.get("/allPositions", isAuthenticated, async (req, res) => {
   try {
-    const allPositions = await PositionModel.find({});
+    const allPositions = await PositionModel.find({
+      userId: req.user._id,
+    });
+
     res.status(200).json(allPositions);
   } catch (error) {
     res.status(500).json({ message: error.message });
@@ -115,7 +134,10 @@ app.post("/newOrder", isAuthenticated, async (req, res) => {
 
 app.get("/allOrder", isAuthenticated, async (req, res) => {
   try {
-    const allOrder = await OrderModel.find({});
+    const allOrder = await OrderModel.find({
+      userId: req.user._id,
+    }).sort({ createdAt: -1 });
+
     res.status(200).json(allOrder);
   } catch (error) {
     res.status(500).json({ message: error.message });

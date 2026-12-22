@@ -1,35 +1,64 @@
+
 import React, { useState } from "react";
 
 import BuyActionWindow from "./BuyActionWindow";
+import SellActionWindow from "./SellActionWindow";
 
 const GeneralContext = React.createContext({
-  openBuyWindow: (uid) => {},
+  openBuyWindow: () => {},
   closeBuyWindow: () => {},
+  openSellWindow: () => {},
+  closeSellWindow: () => {},
 });
 
-export const GeneralContextProvider = (props) => {
-  const [isBuyWindowOpen, setIsBuyWindowOpen] = useState(false);
-  const [selectedStockUID, setSelectedStockUID] = useState("");
+export const GeneralContextProvider = ({ children }) => {
+  const [selectedStock, setSelectedStock] = useState(null);
+  const [activeWindow, setActiveWindow] = useState("");
 
-  const handleOpenBuyWindow = (uid) => {
-    setIsBuyWindowOpen(true);
-    setSelectedStockUID(uid);
+  const openBuyWindow = (uid, price) => {
+    setSelectedStock({ uid, price });
+    setActiveWindow("BUY");
   };
 
-  const handleCloseBuyWindow = () => {
-    setIsBuyWindowOpen(false);
-    setSelectedStockUID("");
+  const openSellWindow = (uid, price) => {
+    setSelectedStock({ uid, price });
+    setActiveWindow("SELL");
+  };
+
+  const closeBuyWindow = () => {
+    setActiveWindow("");
+    setSelectedStock(null);
+  };
+
+  const closeSellWindow = () => {
+    setActiveWindow("");
+    setSelectedStock(null);
   };
 
   return (
     <GeneralContext.Provider
       value={{
-        openBuyWindow: handleOpenBuyWindow,
-        closeBuyWindow: handleCloseBuyWindow,
+        openBuyWindow,
+        closeBuyWindow,
+        openSellWindow,
+        closeSellWindow,
       }}
     >
-      {props.children}
-      {isBuyWindowOpen && <BuyActionWindow uid={selectedStockUID} />}
+      {children}
+
+      {activeWindow === "BUY" && selectedStock && (
+        <BuyActionWindow
+          uid={selectedStock.uid}
+          initialPrice={selectedStock.price}
+        />
+      )}
+
+      {activeWindow === "SELL" && selectedStock && (
+        <SellActionWindow
+          uid={selectedStock.uid}
+          initialPrice={selectedStock.price}
+        />
+      )}
     </GeneralContext.Provider>
   );
 };

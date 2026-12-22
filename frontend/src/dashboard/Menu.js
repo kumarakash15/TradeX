@@ -1,121 +1,154 @@
-import React, { useState } from "react";
-import { Link } from "react-router-dom";
+
+import React, { useEffect, useState } from "react";
+import { Link, useLocation } from "react-router-dom";
 
 const Menu = () => {
-  const [selectedMenu, setSelectedMenu] = useState(0);
+  const location = useLocation();
+
+  const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [isProfileDropdownOpen, setIsProfileDropdownOpen] = useState(false);
+  const [userName, setUserName] = useState("");
 
-  const handleMenuClick = (index) => {
-    setSelectedMenu(index);
+  // Fetch logged-in user
+  useEffect(() => {
+    const fetchUser = async () => {
+      try {
+        const response = await fetch(
+          `${process.env.REACT_APP_BACKEND_URL}/auth/me`,
+          {
+            credentials: "include",
+          }
+        );
+
+        if (!response.ok) {
+          throw new Error("Failed to fetch user");
+        }
+
+        const data = await response.json();
+        setUserName(data.user.name);
+      } catch (error) {
+        console.error("User fetch error:", error);
+      }
+    };
+
+    fetchUser();
+  }, []);
+
+  // Generate user initials
+  const getInitials = (name) => {
+    if (!name) return "U";
+
+    return name
+      .trim()
+      .split(/\s+/)
+      .slice(0, 2)
+      .map((word) => word.charAt(0).toUpperCase())
+      .join("");
   };
 
-  const handleProfileClick = (index) => {
-    setIsProfileDropdownOpen(!isProfileDropdownOpen);
-  };
+  const menuItems = [
+    { name: "Dashboard", path: "/dashboard" },
+    { name: "Orders", path: "/dashboard/orders" },
+    { name: "Holdings", path: "/dashboard/holdings" },
+    { name: "Positions", path: "/dashboard/positions" },
+    { name: "Funds", path: "/dashboard/funds" },
+  ];
 
   const handleLogout = async () => {
     try {
-      const response = await fetch("http://localhost:3002/auth/logout", {
-        method: "POST",
-        credentials: "include",
-      });
+      const response = await fetch(
+        `${process.env.REACT_APP_BACKEND_URL}/auth/logout`,
+        {
+          method: "POST",
+          credentials: "include",
+        }
+      );
 
       if (response.ok) {
-        window.location.href = "http://localhost:3000/login";
+        window.location.href = "/login";
+      } else {
+        console.error("Logout failed");
       }
     } catch (error) {
       console.error("Logout error:", error);
     }
   };
 
-  const menuClass = "menu";
-  const activeMenuClass = "menu selected";
-
   return (
-    <div className="menu-container">
-      <img src="media/images/kiteLogo.png" style={{ width: "50px" }} />
-      <div className="menus">
-        <ul>
-          <li>
-            <Link
-              style={{ textDecoration: "none" }}
-              to="/"
-              onClick={() => handleMenuClick(0)}
-            >
-              <p className={selectedMenu === 0 ? activeMenuClass : menuClass}>
-                Dashboard
-              </p>
-            </Link>
-          </li>
-          <li>
-            <Link
-              style={{ textDecoration: "none" }}
-              to="/orders"
-              onClick={() => handleMenuClick(1)}
-            >
-              <p className={selectedMenu === 1 ? activeMenuClass : menuClass}>
-                Orders
-              </p>
-            </Link>
-          </li>
-          <li>
-            <Link
-              style={{ textDecoration: "none" }}
-              to="/holdings"
-              onClick={() => handleMenuClick(2)}
-            >
-              <p className={selectedMenu === 2 ? activeMenuClass : menuClass}>
-                Holdings
-              </p>
-            </Link>
-          </li>
-          <li>
-            <Link
-              style={{ textDecoration: "none" }}
-              to="/positions"
-              onClick={() => handleMenuClick(3)}
-            >
-              <p className={selectedMenu === 3 ? activeMenuClass : menuClass}>
-                Positions
-              </p>
-            </Link>
-          </li>
-          <li>
-            <Link
-              style={{ textDecoration: "none" }}
-              to="/funds"
-              onClick={() => handleMenuClick(4)}
-            >
-              <p className={selectedMenu === 4 ? activeMenuClass : menuClass}>
-                Funds
-              </p>
-            </Link>
-          </li>
-          <li>
-            <Link
-              style={{ textDecoration: "none" }}
-              to="/apps"
-              onClick={() => handleMenuClick(6)}
-            >
-              <p className={selectedMenu === 6 ? activeMenuClass : menuClass}>
-                Apps
-              </p>
-            </Link>
-          </li>
-        </ul>
-        <hr />
-        <div className="profile" onClick={handleProfileClick}>
-          <div className="avatar">ZU</div>
-          <p className="username">USERID</p>
-        </div>
+    <nav className="navbar navbar-expand-lg bg-white w-100">
+      <div className="container-fluid px-0">
+
+        {/* Logo */}
+        <Link to="/dashboard" className="navbar-brand">
+          <img
+            src="/media/images/kiteLogo.png"
+            alt="Kite Logo"
+            width="45"
+          />
+        </Link>
+
+        {/* Mobile Toggle */}
         <button
-          className="btn btn-outline-danger btn-sm mt-3"
-          onClick={handleLogout}
+          className="navbar-toggler ms-auto"
+          type="button"
+          onClick={() => setIsMenuOpen(!isMenuOpen)}
+          aria-expanded={isMenuOpen}
+          aria-label="Toggle navigation"
         >
-          Logout
+          <span className="navbar-toggler-icon"></span>
         </button>
+
+        {/* Menu Items */}
+        <div className={`collapse navbar-collapse ${isMenuOpen ? "show" : ""}`}>
+          <ul className="navbar-nav ms-auto align-items-lg-center w-100 justify-content-end">
+
+            {menuItems.map((item) => (
+              <li className="nav-item" key={item.path}>
+                <Link
+                  to={item.path}
+                  onClick={() => setIsMenuOpen(false)}
+                  className={`nav-link px-3 ${
+                    location.pathname === item.path
+                      ? "active fw-bold text-primary"
+                      : "text-dark"
+                  }`}
+                >
+                  {item.name}
+                </Link>
+              </li>
+            ))}
+
+            {/* User Profile */}
+            <li className="nav-item dropdown">
+              <button
+                className="btn btn-light rounded-pill d-flex align-items-center gap-2 my-2 my-lg-0"
+                onClick={() =>
+                  setIsProfileDropdownOpen(!isProfileDropdownOpen)
+                }
+              >
+                <span className="badge bg-secondary rounded-circle p-2">
+                  {getInitials(userName)}
+                </span>
+
+                <span>{userName || "Loading..."}</span>
+              </button>
+
+              {isProfileDropdownOpen && (
+                <div className="dropdown-menu dropdown-menu-end show">
+                  <button
+                    className="dropdown-item text-danger"
+                    onClick={handleLogout}
+                  >
+                    Logout
+                  </button>
+                </div>
+              )}
+            </li>
+
+          </ul>
+        </div>
       </div>
-    </div>
+    </nav>
   );
 };
 
