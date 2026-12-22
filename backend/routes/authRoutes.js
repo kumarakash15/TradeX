@@ -19,6 +19,7 @@ router.post("/signup", async (req, res) => {
     }
 
     const normalizedEmail = email.trim().toLowerCase();
+    const normalizedMobile = String(mobile).trim();
 
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normalizedEmail)) {
       return res.status(400).json({
@@ -26,13 +27,13 @@ router.post("/signup", async (req, res) => {
       });
     }
 
-    if (!/^[6-9]\d{9}$/.test(mobile)) {
+    if (!/^[6-9]\d{9}$/.test(normalizedMobile)) {
       return res.status(400).json({
         message: "Enter a valid Indian mobile number",
       });
     }
 
-    if (password.length < 8) {
+    if (typeof password !== "string" || password.length < 8) {
       return res.status(400).json({
         message: "Password must contain at least 8 characters",
       });
@@ -41,7 +42,7 @@ router.post("/signup", async (req, res) => {
     const existingUser = await UserModel.findOne({
       $or: [
         { email: normalizedEmail },
-        { mobile },
+        { mobile: normalizedMobile },
       ],
     });
 
@@ -54,9 +55,9 @@ router.post("/signup", async (req, res) => {
     const hashedPassword = await bcrypt.hash(password, 12);
 
     const newUser = new UserModel({
-      name,
+      name: name.trim(),
       email: normalizedEmail,
-      mobile,
+      mobile: normalizedMobile,
       password: hashedPassword,
     });
 
@@ -65,7 +66,6 @@ router.post("/signup", async (req, res) => {
     return res.status(201).json({
       message: "Account created successfully",
     });
-
   } catch (error) {
     console.error("Signup error:", error);
 
@@ -76,32 +76,34 @@ router.post("/signup", async (req, res) => {
     }
 
     return res.status(500).json({
-      message: "Internal server error",
+      message: "Unable to create account",
     });
   }
 });
 
-
-// LOGIN USING EMAIL
+// LOGIN
 router.post("/login", (req, res, next) => {
   passport.authenticate("local", (error, user, info) => {
     if (error) {
+      console.error("Passport login error:", error);
       return next(error);
     }
 
     if (!user) {
       return res.status(401).json({
-        message: info?.message || "Invalid credentials",
+        message: info?.message || "Invalid email or password",
       });
     }
 
-    req.logIn(user, (err) => {
-      if (err) {
-        return next(err);
+    req.logIn(user, (loginError) => {
+      if (loginError) {
+        console.error("Session login error:", loginError);
+        return next(loginError);
       }
 
       req.session.save((sessionError) => {
         if (sessionError) {
+          console.error("Session save error:", sessionError);
           return next(sessionError);
         }
 
@@ -117,25 +119,23 @@ router.post("/login", (req, res, next) => {
   })(req, res, next);
 });
 
-
-// CHECK AUTHENTICATION
+// CHECK LOGIN
 router.get("/me", (req, res) => {
-  if (req.isAuthenticated()) {
-    return res.status(200).json({
-      authenticated: true,
-      user: {
-        name: req.user.name,
-        email: req.user.email,
-      },
+  if (!req.isAuthenticated()) {
+    return res.status(401).json({
+      authenticated: false,
+      message: "Please login first",
     });
   }
 
-  return res.status(401).json({
-    authenticated: false,
-    message: "Please login first",
+  return res.status(200).json({
+    authenticated: true,
+    user: {
+      name: req.user.name,
+      email: req.user.email,
+    },
   });
 });
-
 
 // LOGOUT
 router.post("/logout", (req, res, next) => {
@@ -149,7 +149,11 @@ router.post("/logout", (req, res, next) => {
         return next(sessionError);
       }
 
-      res.clearCookie("tradeX.sid");
+      res.clearCookie("tradeX.sid", {
+        httpOnly: true,
+        secure: true,
+        sameSite: "none",
+      });
 
       return res.status(200).json({
         message: "Logout successful",
