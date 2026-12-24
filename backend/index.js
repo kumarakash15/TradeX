@@ -28,19 +28,22 @@ const MONGO_URL = process.env.MONGO_URL;
 const SESSION_SECRET = process.env.SESSION_SECRET;
 
 // Support both frontend variable names.
-const frontendOrigin = (
-  process.env.REACT_APP_FRONTEND_URL ||
-  ""
-).trim().replace(/\/+$/, "");
+const allowedOrigins = [
+  ...(process.env.REACT_APP_FRONTEND_URL || "").split(","),
+]
+  .map((url) => url.trim().replace(/\/+$/, ""))
+  .filter(Boolean);
+
+if (allowedOrigins.length === 0) {
+  console.error("Missing REACT_APP_FRONTEND_URL");
+  process.exit(1);
+}
 
 // Validate environment variables
 const missingVariables = [];
 
 if (!MONGO_URL) missingVariables.push("MONGO_URL");
 if (!SESSION_SECRET) missingVariables.push("SESSION_SECRET");
-if (!frontendOrigin) {
-  missingVariables.push("REACT_APP_FRONTEND_URL");
-}
 
 if (missingVariables.length > 0) {
   console.error(
@@ -53,11 +56,10 @@ if (missingVariables.length > 0) {
 // Render proxy configuration
 app.set("trust proxy", 1);
 
-// Middleware
 app.use(
   cors({
     origin: (origin, callback) => {
-      if (!origin || origin === frontendOrigin) {
+      if (!origin || allowedOrigins.includes(origin)) {
         return callback(null, true);
       }
 
@@ -87,6 +89,8 @@ const sessionStore =
       });
 
 // Session configuration
+const isProduction = process.env.NODE_ENV === "production";
+
 app.use(
   session({
     name: "tradeX.sid",
@@ -96,13 +100,12 @@ app.use(
     store: sessionStore,
     cookie: {
       httpOnly: true,
-      secure: true,
-      sameSite: "none",
+      secure: isProduction,
+      sameSite: isProduction ? "none" : "lax",
       maxAge: 24 * 60 * 60 * 1000,
     },
   })
 );
-
 // Passport
 app.use(passport.initialize());
 app.use(passport.session());
@@ -209,7 +212,7 @@ mongoose
 
     app.listen(PORT, "0.0.0.0", () => {
       console.log(`Trade X backend running on port ${PORT}`);
-      console.log(`Allowed frontend origin: ${frontendOrigin}`);
+      console.log("Allowed frontend origins:", allowedOrigins);
     });
   })
   .catch((error) => {
