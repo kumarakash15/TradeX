@@ -1,4 +1,3 @@
-
 import React, { useEffect, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 
@@ -17,7 +16,7 @@ const Menu = () => {
           `${process.env.REACT_APP_BACKEND_URL}/auth/me`,
           {
             credentials: "include",
-          }
+          },
         );
 
         if (!response.ok) {
@@ -34,7 +33,7 @@ const Menu = () => {
     fetchUser();
   }, []);
 
-  // Generate user initials
+  // User initials
   const getInitials = (name) => {
     if (!name) return "U";
 
@@ -46,6 +45,7 @@ const Menu = () => {
       .join("");
   };
 
+  // Navigation items
   const menuItems = [
     { name: "Dashboard", path: "/dashboard" },
     { name: "Orders", path: "/dashboard/orders" },
@@ -54,6 +54,7 @@ const Menu = () => {
     { name: "Funds", path: "/dashboard/funds" },
   ];
 
+  // Logout
   const handleLogout = async () => {
     try {
       const response = await fetch(
@@ -61,7 +62,7 @@ const Menu = () => {
         {
           method: "POST",
           credentials: "include",
-        }
+        },
       );
 
       if (response.ok) {
@@ -75,38 +76,44 @@ const Menu = () => {
   };
 
   return (
-    <nav className="navbar navbar-expand-lg bg-white w-100">
-      <div className="container-fluid px-0">
-
+    <nav className="navbar navbar-light navbar-expand-lg bg-white w-100">
+      <div className="container-fluid px-2">
         {/* Logo */}
-        <Link to="/dashboard" className="navbar-brand">
-          <img
-            src="/media/images/kiteLogo.png"
-            alt="Kite Logo"
-            width="45"
-          />
+        <Link
+          to="/dashboard"
+          className="navbar-brand me-auto"
+          onClick={() => setIsMenuOpen(false)}
+        >
+          <img src="/media/images/kiteLogo.png" alt="Kite Logo" width="45" />
         </Link>
 
-        {/* Mobile Toggle */}
+        {/* Mobile Toggle Button */}
         <button
-          className="navbar-toggler ms-auto"
+          className="navbar-toggler ms-auto border-dark"
           type="button"
           onClick={() => setIsMenuOpen(!isMenuOpen)}
+          aria-controls="mainNavbar"
           aria-expanded={isMenuOpen}
           aria-label="Toggle navigation"
         >
           <span className="navbar-toggler-icon"></span>
         </button>
 
-        {/* Menu Items */}
-        <div className={`collapse navbar-collapse ${isMenuOpen ? "show" : ""}`}>
-          <ul className="navbar-nav ms-auto align-items-lg-center w-100 justify-content-end">
-
+        {/* Navigation Menu */}
+        <div
+          id="mainNavbar"
+          className={`collapse navbar-collapse ${isMenuOpen ? "show" : ""}`}
+        >
+          <ul className="navbar-nav ms-auto align-items-lg-center gap-lg-2">
+            {/* Navigation Links */}
             {menuItems.map((item) => (
               <li className="nav-item" key={item.path}>
                 <Link
                   to={item.path}
-                  onClick={() => setIsMenuOpen(false)}
+                  onClick={() => {
+                    setIsMenuOpen(false);
+                    setIsProfileDropdownOpen(false);
+                  }}
                   className={`nav-link px-3 ${
                     location.pathname === item.path
                       ? "active fw-bold text-primary"
@@ -121,20 +128,20 @@ const Menu = () => {
             {/* User Profile */}
             <li className="nav-item dropdown">
               <button
+                type="button"
                 className="btn btn-light rounded-pill d-flex align-items-center gap-2 my-2 my-lg-0"
-                onClick={() =>
-                  setIsProfileDropdownOpen(!isProfileDropdownOpen)
-                }
+                onClick={() => setIsProfileDropdownOpen(!isProfileDropdownOpen)}
               >
                 <span className="badge bg-secondary rounded-circle p-2">
                   {getInitials(userName)}
                 </span>
 
-                <span>{userName || "Loading..."}</span>
+                <span className="text-dark">{userName || "Loading..."}</span>
               </button>
 
+              {/* Profile Dropdown */}
               {isProfileDropdownOpen && (
-                <div className="dropdown-menu dropdown-menu-end show">
+                <div className="dropdown-menu dropdown-menu-end show position-static position-lg-absolute">
                   <button
                     className="dropdown-item text-danger"
                     onClick={handleLogout}
@@ -144,7 +151,6 @@ const Menu = () => {
                 </div>
               )}
             </li>
-
           </ul>
         </div>
       </div>
