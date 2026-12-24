@@ -15,6 +15,11 @@ import { DoughnutChart } from "./DoughnoutChart";
 
 const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
 
+// Check whether the device is mobile or desktop
+const isMobileDevice = () =>
+  window.matchMedia("(max-width: 767.98px)").matches;
+
+
 // Line chart component
 const PriceLineChart = ({ data }) => {
   if (!data || data.length === 0) return null;
@@ -39,7 +44,7 @@ const PriceLineChart = ({ data }) => {
   const points = data.map((item, index) => {
     const x =
       leftPadding +
-      (index / (data.length - 1)) * chartWidth;
+      (index / (data.length - 1 || 1)) * chartWidth;
 
     const y =
       height -
@@ -55,9 +60,7 @@ const PriceLineChart = ({ data }) => {
 
   const gridLines = Array.from({ length: 5 }, (_, index) => {
     const y = topPadding + (index / 4) * chartHeight;
-
-    const price =
-      maxPrice - (index / 4) * range;
+    const price = maxPrice - (index / 4) * range;
 
     return { y, price };
   });
@@ -71,7 +74,6 @@ const PriceLineChart = ({ data }) => {
           role="img"
           aria-label="Illustrative upward stock price line chart"
         >
-          {/* Horizontal grid lines and price labels */}
           {gridLines.map((line, index) => (
             <g key={index}>
               <line
@@ -96,7 +98,6 @@ const PriceLineChart = ({ data }) => {
             </g>
           ))}
 
-          {/* Upward trend line */}
           <polyline
             points={linePoints}
             fill="none"
@@ -106,14 +107,17 @@ const PriceLineChart = ({ data }) => {
             strokeLinejoin="round"
           />
 
-          {/* Price points */}
           {points.map((point, index) => (
             <circle
               key={index}
               cx={point.x}
               cy={point.y}
               r={index === points.length - 1 ? 7 : 4}
-              fill={index === points.length - 1 ? "#198754" : "#ffffff"}
+              fill={
+                index === points.length - 1
+                  ? "#198754"
+                  : "#ffffff"
+              }
               stroke="#198754"
               strokeWidth="2"
             >
@@ -125,6 +129,7 @@ const PriceLineChart = ({ data }) => {
 
       <div className="d-flex justify-content-between align-items-center mt-2">
         <small className="text-muted">Price trend</small>
+
         <small className="text-success fw-semibold">
           <KeyboardArrowUp fontSize="small" />
           Uptrend
@@ -134,6 +139,8 @@ const PriceLineChart = ({ data }) => {
   );
 };
 
+
+// Main WatchList Component
 const WatchList = () => {
   const [watchlist, setWatchlist] = useState([]);
   const [searchTerm, setSearchTerm] = useState("");
@@ -146,6 +153,7 @@ const WatchList = () => {
   const [analyticsData, setAnalyticsData] = useState([]);
 
   const generalContext = useContext(GeneralContext);
+
 
   // Fetch watchlist
   useEffect(() => {
@@ -172,12 +180,14 @@ const WatchList = () => {
     fetchWatchlist();
   }, []);
 
-  // Search stocks
+
+  // Filter stocks
   const filteredWatchlist = watchlist.filter((stock) =>
     stock.name?.toLowerCase().includes(searchTerm.toLowerCase())
   );
 
-  // Doughnut chart
+
+  // Doughnut chart data
   const chartData = {
     labels: watchlist.map((stock) => stock.name),
     datasets: [
@@ -197,12 +207,11 @@ const WatchList = () => {
     ],
   };
 
+
   // Open analytics popup
   const openAnalytics = (stock) => {
     const currentPrice = Number(stock.price || 0);
 
-    // Illustrative upward-trending prices.
-    // The final point always equals the latest listed price.
     const trendFactors = [
       0.86,
       0.88,
@@ -222,12 +231,15 @@ const WatchList = () => {
     setSelectedAnalytics(stock);
   };
 
+
   // Close analytics popup
   const closeAnalytics = () => {
     setSelectedAnalytics(null);
     setAnalyticsData([]);
   };
 
+
+  // Loading
   if (loading) {
     return (
       <div className="container-fluid text-center py-5">
@@ -239,6 +251,8 @@ const WatchList = () => {
     );
   }
 
+
+  // Error
   if (error) {
     return (
       <div className="container-fluid p-3">
@@ -246,6 +260,7 @@ const WatchList = () => {
       </div>
     );
   }
+
 
   return (
     <>
@@ -260,6 +275,7 @@ const WatchList = () => {
           </span>
         </div>
 
+
         {/* Search */}
         <div className="mb-3">
           <input
@@ -271,6 +287,7 @@ const WatchList = () => {
           />
         </div>
 
+
         {/* Stock List */}
         <div className="card border-0 shadow-sm">
           <ul className="list-group list-group-flush">
@@ -281,15 +298,20 @@ const WatchList = () => {
                   stock={stock}
                   key={stock._id || stock.name}
                   isActive={activeStock === stock.name}
+
                   onActivate={() => setActiveStock(stock.name)}
+
                   onDeactivate={() => setActiveStock(null)}
+
                   onAnalytics={() => openAnalytics(stock)}
+
                   onBuy={() =>
                     generalContext.openBuyWindow(
                       stock.name,
                       stock.price
                     )
                   }
+
                   onSell={() =>
                     generalContext.openSellWindow(
                       stock.name,
@@ -307,6 +329,7 @@ const WatchList = () => {
           </ul>
         </div>
 
+
         {/* Watchlist Overview */}
         {watchlist.length > 0 && (
           <div className="card border-0 shadow-sm mt-4">
@@ -319,7 +342,9 @@ const WatchList = () => {
             </div>
           </div>
         )}
+
       </div>
+
 
       {/* Analytics Popup */}
       {selectedAnalytics && (
@@ -343,6 +368,7 @@ const WatchList = () => {
             aria-label={`${selectedAnalytics.name} analytics`}
             onClick={(e) => e.stopPropagation()}
           >
+
             {/* Popup Header */}
             <div className="d-flex justify-content-between align-items-center p-3 border-bottom">
               <div>
@@ -364,6 +390,7 @@ const WatchList = () => {
                 <Close fontSize="small" />
               </button>
             </div>
+
 
             {/* Current Price */}
             <div className="p-3">
@@ -387,16 +414,16 @@ const WatchList = () => {
               </span>
             </div>
 
+
             {/* Line Chart */}
             <div className="px-3 pb-3">
-              <div className="d-flex justify-content-between align-items-center mb-3">
-                <h6 className="fw-bold mb-0">
-                  Price Chart
-                </h6>
-              </div>
+              <h6 className="fw-bold mb-3">
+                Price Chart
+              </h6>
 
               <PriceLineChart data={analyticsData} />
             </div>
+
 
             {/* Footer */}
             <div className="border-top p-3 d-flex justify-content-end">
@@ -408,6 +435,7 @@ const WatchList = () => {
                 Close
               </button>
             </div>
+
           </div>
         </div>
       )}
@@ -428,49 +456,92 @@ const WatchListItem = ({
   onBuy,
   onSell,
 }) => {
+
+  // Desktop: show buttons on hover
+  const handleMouseEnter = () => {
+    if (!isMobileDevice()) {
+      onActivate();
+    }
+  };
+
+  // Desktop: hide buttons when mouse leaves
+  const handleMouseLeave = () => {
+    if (!isMobileDevice()) {
+      onDeactivate();
+    }
+  };
+
+  // Mobile: toggle buttons when stock is clicked
+  const handleStockClick = () => {
+    if (isMobileDevice()) {
+      if (isActive) {
+        onDeactivate();
+      } else {
+        onActivate();
+      }
+    }
+  };
+
+  // Keyboard accessibility on desktop
+  const handleFocus = () => {
+    if (!isMobileDevice()) {
+      onActivate();
+    }
+  };
+
+  const handleBlur = (e) => {
+    if (
+      !isMobileDevice() &&
+      !e.currentTarget.contains(e.relatedTarget)
+    ) {
+      onDeactivate();
+    }
+  };
+
   return (
     <li
       className="list-group-item px-2 px-md-3 py-3"
-      onMouseEnter={onActivate}
-      onMouseLeave={onDeactivate}
-      onFocus={onActivate}
-      onBlur={(e) => {
-        if (!e.currentTarget.contains(e.relatedTarget)) {
-          onDeactivate();
-        }
-      }}
+      onMouseEnter={handleMouseEnter}
+      onMouseLeave={handleMouseLeave}
+      onFocus={handleFocus}
+      onBlur={handleBlur}
     >
+
       <div className="d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-3">
 
         {/* Stock Information */}
         <button
           type="button"
           className="btn btn-link text-decoration-none text-start p-0 d-flex justify-content-between align-items-center flex-grow-1"
-          onClick={() => {
-            if (isActive) {
-              onDeactivate();
-            } else {
-              onActivate();
-            }
-          }}
+          onClick={handleStockClick}
           aria-expanded={isActive}
+          aria-label={`${stock.name}, ₹${stock.price}. ${
+            isActive ? "Hide" : "Show"
+          } stock actions`}
         >
+
           <div>
             <p
               className={`mb-1 fw-semibold ${
-                stock.isDown ? "text-danger" : "text-success"
+                stock.isDown
+                  ? "text-danger"
+                  : "text-success"
               }`}
             >
               {stock.name}
             </p>
 
-            <small className="text-muted">Stock</small>
+            <small className="text-muted">
+              Stock
+            </small>
           </div>
 
           <div className="text-end">
             <div
               className={`small ${
-                stock.isDown ? "text-danger" : "text-success"
+                stock.isDown
+                  ? "text-danger"
+                  : "text-success"
               }`}
             >
               {stock.percent}
@@ -490,7 +561,9 @@ const WatchListItem = ({
               })}
             </strong>
           </div>
+
         </button>
+
 
         {/* Action Buttons */}
         <div
@@ -498,6 +571,7 @@ const WatchListItem = ({
             isActive ? "d-flex" : "d-none"
           }`}
         >
+
           <button
             type="button"
             className="btn btn-sm btn-success"
@@ -523,7 +597,9 @@ const WatchListItem = ({
           >
             <BarChartOutlined fontSize="small" />
           </button>
+
         </div>
+
       </div>
     </li>
   );
