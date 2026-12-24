@@ -1,37 +1,71 @@
-import React, { useEffect, useState } from "react";
+
+import React, { useCallback, useEffect, useState } from "react";
+import { useNavigate } from "react-router-dom";
+
 import Dashboard from "./Dashboard";
 import TopBar from "./TopBar";
 
-const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
-const FRONTEND_URL = process.env.REACT_APP_FRONTEND_URL;
+const BACKEND_URL =
+  window.location.hostname === "localhost" ||
+  window.location.hostname === "127.0.0.1"
+    ? "http://localhost:3001"
+    : "https://tradex-rwli.onrender.com";
 
 const ProtectedDashboard = () => {
+  const navigate = useNavigate();
+
   const [authenticated, setAuthenticated] = useState(false);
   const [loading, setLoading] = useState(true);
 
-  useEffect(() => {
-    const checkAuthentication = async () => {
-      try {
-        const response = await fetch(`${BACKEND_URL}/auth/me`, {
-          method: "GET",
-          credentials: "include",
-        });
+  const checkAuthentication = useCallback(async () => {
+    try {
+      const response = await fetch(`${BACKEND_URL}/auth/me`, {
+        method: "GET",
+        credentials: "include",
+        cache: "no-store",
+      });
 
-        if (response.ok) {
-          setAuthenticated(true);
-        } else {
-          window.location.replace(`${FRONTEND_URL}/login`);
-        }
-      } catch (error) {
-        console.error("Authentication error:", error);
-        window.location.replace(`${FRONTEND_URL}/login`);
-      } finally {
-        setLoading(false);
+      if (!response.ok) {
+        setAuthenticated(false);
+        navigate("/login", { replace: true });
+        return;
+      }
+
+      const data = await response.json();
+
+      if (data.authenticated) {
+        setAuthenticated(true);
+      } else {
+        setAuthenticated(false);
+        navigate("/login", { replace: true });
+      }
+    } catch (error) {
+      console.error("Authentication error:", error);
+
+      setAuthenticated(false);
+      navigate("/login", { replace: true });
+    } finally {
+      setLoading(false);
+    }
+  }, [navigate]);
+
+  useEffect(() => {
+    checkAuthentication();
+
+    // Recheck authentication when browser restores this page
+    const handlePageShow = (event) => {
+      if (event.persisted) {
+        setLoading(true);
+        checkAuthentication();
       }
     };
 
-    checkAuthentication();
-  }, []);
+    window.addEventListener("pageshow", handlePageShow);
+
+    return () => {
+      window.removeEventListener("pageshow", handlePageShow);
+    };
+  }, [checkAuthentication]);
 
   if (loading) {
     return (
@@ -41,12 +75,16 @@ const ProtectedDashboard = () => {
     );
   }
 
-  return authenticated ? (
+  if (!authenticated) {
+    return null;
+  }
+
+  return (
     <>
       <TopBar />
       <Dashboard />
     </>
-  ) : null;
+  );
 };
 
 export default ProtectedDashboard;

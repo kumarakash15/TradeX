@@ -138,23 +138,23 @@ router.get("/me", (req, res) => {
 });
 
 // LOGOUT
+
+// LOGOUT
 router.post("/logout", (req, res, next) => {
   req.logout((error) => {
     if (error) {
       return next(error);
     }
-
     req.session.destroy((sessionError) => {
       if (sessionError) {
         return next(sessionError);
       }
-
+      const isProduction = process.env.NODE_ENV === "production";
       res.clearCookie("tradeX.sid", {
         httpOnly: true,
-        secure: true,
-        sameSite: "none",
+        secure: isProduction,
+        sameSite: isProduction ? "none" : "lax",
       });
-
       return res.status(200).json({
         message: "Logout successful",
       });

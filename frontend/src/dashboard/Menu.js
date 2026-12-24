@@ -1,9 +1,12 @@
 import React, { useEffect, useState } from "react";
-import { Link, useLocation } from "react-router-dom";
-
+import { Link, useLocation, useNavigate } from "react-router-dom";
+const BACKEND_URL = (process.env.REACT_APP_BACKEND_URL || "").replace(
+  /\/+$/,
+  "",
+);
 const Menu = () => {
   const location = useLocation();
-
+  const navigate = useNavigate();
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [isProfileDropdownOpen, setIsProfileDropdownOpen] = useState(false);
   const [userName, setUserName] = useState("");
@@ -57,16 +60,17 @@ const Menu = () => {
   // Logout
   const handleLogout = async () => {
     try {
-      const response = await fetch(
-        `${process.env.REACT_APP_BACKEND_URL}/auth/logout`,
-        {
-          method: "POST",
-          credentials: "include",
-        },
-      );
+      const response = await fetch(`${BACKEND_URL}/auth/logout`, {
+        method: "POST",
+        credentials: "include",
+      });
 
       if (response.ok) {
-        window.location.href = "/login";
+        setIsMenuOpen(false);
+        setIsProfileDropdownOpen(false);
+
+        // Replace dashboard history with login
+        navigate("/login", { replace: true });
       } else {
         console.error("Logout failed");
       }
@@ -126,23 +130,30 @@ const Menu = () => {
             ))}
 
             {/* User Profile */}
-            <li className="nav-item dropdown">
+            <li className="nav-item dropdown position-relative">
               <button
                 type="button"
                 className="btn btn-light rounded-pill d-flex align-items-center gap-2 my-2 my-lg-0"
-                onClick={() => setIsProfileDropdownOpen(!isProfileDropdownOpen)}
+                onClick={() => setIsProfileDropdownOpen((prev) => !prev)}
+                aria-expanded={isProfileDropdownOpen}
               >
                 <span className="badge bg-secondary rounded-circle p-2">
                   {getInitials(userName)}
                 </span>
 
                 <span className="text-dark">{userName || "Loading..."}</span>
+
+                <span className="ms-1">▾</span>
               </button>
 
               {/* Profile Dropdown */}
               {isProfileDropdownOpen && (
-                <div className="dropdown-menu dropdown-menu-end show position-static position-lg-absolute">
+                <div
+                  className="dropdown-menu dropdown-menu-end show position-absolute end-0 mt-2 shadow border-0"
+                  style={{ zIndex: 1050 }}
+                >
                   <button
+                    type="button"
                     className="dropdown-item text-danger"
                     onClick={handleLogout}
                   >
